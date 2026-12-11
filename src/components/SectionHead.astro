@@ -1,0 +1,57 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  highlight?: string;
+  intro?: string;
+  id?: string;
+  split?: boolean;
+  center?: boolean;
+}
+const { eyebrow, title, highlight, intro, id, split = false, center = false } = Astro.props;
+---
+
+<div class:list={['section-head', 'reveal', { 'section-head--split': split, 'section-head--center': center }]}>
+  <div class="stack-sm">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h2 class="h2" id={id}>
+      {title}
+      {highlight && <span class="accent-text"> {highlight}</span>}
+    </h2>
+  </div>
+  {(intro || Astro.slots.has('default')) && (
+    <div class="head-side">
+      {intro && <p class="lead">{intro}</p>}
+      <slot />
+    </div>
+  )}
+</div>
+
+<style>
+  .stack-sm {
+    display: grid;
+    gap: 1rem;
+  }
+  .head-side {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .accent-text {
+    color: var(--green-700);
+  }
+  :global(.on-dark) .accent-text {
+    color: var(--green-500);
+  }
+  .section-head--center {
+    margin-inline: auto;
+    text-align: center;
+    justify-items: center;
+  }
+  .section-head--center .head-side {
+    justify-items: center;
+  }
+  .section-head--center .lead {
+    margin-inline: auto;
+  }
+</style>

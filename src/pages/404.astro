@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { COMPANIES } from '../data/site';
+---
+
+<BaseLayout
+  title="Page Not Found | Webinar Group of Companies"
+  description="The page you are looking for could not be found. Explore Webinar Group's contracting, trading, real estate and fit-out services."
+  canonicalPath="/404/"
+  noindex
+>
+  <section class="section nf on-dark">
+    <div class="container nf-inner">
+      <p class="nf-code" aria-hidden="true">404</p>
+      <div class="stack">
+        <p class="eyebrow">Page not found</p>
+        <h1 class="h2">We couldn't find that page.</h1>
+        <p class="lead">It may have moved during our website update. Try one of these instead:</p>
+        <ul role="list" class="nf-links">
+          <li><a class="link-arrow" href="/">Home <Icon name="arrow" /></a></li>
+          {COMPANIES.map((c) => <li><a class="link-arrow" href={c.href}>{c.short} <Icon name="arrow" /></a></li>)}
+          <li><a class="link-arrow" href="/projects/">Projects <Icon name="arrow" /></a></li>
+          <li><a class="link-arrow" href="/contact-us/">Contact us <Icon name="arrow" /></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    min-height: 70vh;
+    display: grid;
+    align-items: center;
+  }
+  .nf-inner {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .nf-inner {
+      grid-template-columns: 0.8fr 1.2fr;
+    }
+  }
+  .nf-code {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(7rem, 22vw, 16rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--green-500);
+  }
+  .nf-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+  }
+</style>

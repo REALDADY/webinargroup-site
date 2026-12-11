@@ -1,0 +1,107 @@
+---
+/**
+ * Shared <head> SEO: title, description, canonical, robots, Open Graph, Twitter,
+ * favicons, theme-color and a single JSON-LD @graph.
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { SITE } from '../data/site';
+import { img, LOGO_ICON } from '../lib/images';
+import { organization, website, webPage, breadcrumbs as breadcrumbNode, type JsonLd } from '../lib/schema';
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Override canonical path (defaults to current path). */
+  canonicalPath?: string;
+  /** Source image for the 1200×630 social card. */
+  ogImage?: ImageMetadata;
+  ogImageAlt?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD nodes for this page (merged into the @graph). */
+  schema?: JsonLd[];
+  /** Breadcrumb trail, excluding Home (added automatically). */
+  breadcrumbs?: Crumb[];
+  pageType?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogImage,
+  ogImageAlt,
+  noindex = false,
+  schema = [],
+  breadcrumbs,
+  pageType,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(SITE.url);
+const abs = (path: string) => new URL(path, site).href;
+const canonical = abs(canonicalPath ?? Astro.url.pathname);
+
+// Per-page social card, cropped server-side to the recommended 1200×630.
+const og = await getImage({
+  src: ogImage ?? img(LOGO_ICON),
+  width: 1200,
+  height: 630,
+  fit: ogImage ? 'cover' : 'contain',
+  background: '#16220f',
+  format: 'jpg',
+  quality: 80,
+});
+const ogUrl = abs(og.src);
+
+const logo = await getImage({ src: img(LOGO_ICON), width: 512, height: 512, format: 'png' });
+const logoUrl = abs(logo.src);
+
+const graph: JsonLd[] = [
+  organization(logoUrl),
+  website(),
+  webPage({ url: canonical, title, description, image: ogUrl, type: pageType }),
+  ...schema,
+];
+if (breadcrumbs?.length) {
+  graph.push(
+    breadcrumbNode([{ name: 'Home', url: abs('/') }, ...breadcrumbs.map((b) => ({ name: b.name, url: abs(b.path) }))]),
+  );
+}
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content={ogImageAlt ?? `${SITE.name} logo`} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogUrl} />
+<meta name="twitter:image:alt" content={ogImageAlt ?? `${SITE.name} logo`} />
+
+<meta name="theme-color" content={SITE.themeColor} />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<script type="application/ld+json" set:html={jsonLd} />

@@ -1,0 +1,87 @@
+---
+import type { ImageMetadata } from 'astro';
+import Icon, { type IconName } from './Icon.astro';
+import Photo from './Photo.astro';
+
+export interface Reason {
+  icon: IconName;
+  title: string;
+  text: string;
+}
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro: string;
+  items: Reason[];
+  image?: ImageMetadata;
+  imageAlt?: string;
+  link?: { href: string; label: string };
+  dark?: boolean;
+}
+const { eyebrow = 'Why choose us', title, intro, items, image, imageAlt = '', link, dark = false } = Astro.props;
+---
+
+<section class:list={['section', dark ? 'on-dark' : 'section--alt']} aria-labelledby="why-title">
+  <div class="container why">
+    <div class="why-intro reveal">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="h2" id="why-title">{title}</h2>
+      <p class="lead">{intro}</p>
+      {link && (
+        <a class="link-arrow" href={link.href}>
+          {link.label} <Icon name="arrow" />
+        </a>
+      )}
+      {image && (
+        <div class="media why-media">
+          <Photo src={image} alt={imageAlt} widths={[480, 720, 960]} sizes="(min-width: 1000px) 40vw, 92vw" aspect={4 / 3} />
+        </div>
+      )}
+    </div>
+    <ul role="list" class="features">
+      {items.map((r, i) => (
+        <li class="feature reveal" style={`--delay: ${(i % 2) * 0.08}s`}>
+          <span class="icon-badge">
+            <Icon name={r.icon} />
+          </span>
+          <h3 class="h3">{r.title}</h3>
+          <p>{r.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .why {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  @media (min-width: 1000px) {
+    .why {
+      grid-template-columns: 0.95fr 1.05fr;
+      align-items: start;
+    }
+    .why-intro {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  .why-intro {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .why-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    margin-top: 1rem;
+  }
+  .why-media :global(picture) {
+    height: 100%;
+  }
+  .features {
+    margin: 0;
+  }
+</style>

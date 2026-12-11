@@ -1,0 +1,125 @@
+---
+import '@fontsource-variable/league-spartan';
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import spartanLatin from '@fontsource-variable/league-spartan/files/league-spartan-latin-wght-normal.woff2?url';
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import Seo, { type Props as SeoProps } from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { CONTACT } from '../data/site';
+
+interface Props extends SeoProps {
+  /** Seconds + target for a meta refresh redirect (used by /coming-soon/). */
+  refresh?: { seconds: number; to: string };
+  hideWhatsApp?: boolean;
+}
+
+const { refresh, hideWhatsApp = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {refresh && <meta http-equiv="refresh" content={`${refresh.seconds}; url=${refresh.to}`} />}
+    <link rel="preload" href={spartanLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
+    <Seo {...seo} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <Header />
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    {
+      !hideWhatsApp && (
+        <a class="wa-float" href={CONTACT.whatsapp.href} target="_blank" rel="noopener" aria-label="Chat with Webinar Group on WhatsApp (opens in a new tab)">
+          <Icon name="whatsapp" size={26} />
+        </a>
+      )
+    }
+
+    <script>
+      // Scroll reveal + count-up stats. Both are skipped when the user prefers reduced motion.
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealEls = document.querySelectorAll<HTMLElement>('.reveal');
+      const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+
+      if (reduce || !('IntersectionObserver' in window)) {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        revealEls.forEach((el) => io.observe(el));
+
+        const animate = (el: HTMLElement) => {
+          const target = Number(el.dataset.count);
+          if (!Number.isFinite(target) || target <= 0) return;
+          const duration = 1400;
+          const start = performance.now();
+          const tick = (now: number) => {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = String(Math.round(target * eased));
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          el.textContent = '0';
+          requestAnimationFrame(tick);
+        };
+        const cio = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              animate(entry.target as HTMLElement);
+              cio.unobserve(entry.target);
+            }
+          },
+          { threshold: 0.6 },
+        );
+        counters.forEach((el) => cio.observe(el));
+      }
+    </script>
+
+    <style>
+      main:focus {
+        outline: none;
+      }
+      .wa-float {
+        position: fixed;
+        right: clamp(1rem, 3vw, 1.75rem);
+        bottom: clamp(1rem, 3vw, 1.75rem);
+        z-index: 90;
+        display: grid;
+        place-items: center;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: var(--green-500);
+        color: var(--green-950);
+        box-shadow: 0 14px 30px -10px rgba(15, 23, 11, 0.55);
+        transition: transform 0.3s var(--ease);
+      }
+      .wa-float:hover {
+        transform: translateY(-3px) scale(1.04);
+      }
+      :global(html.menu-open) .wa-float {
+        display: none;
+      }
+    </style>
+  </body>
+</html>

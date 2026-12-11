@@ -1,0 +1,39 @@
+---
+/**
+ * Legacy URL. The Fit-Out content now lives at /interior-fit-out/.
+ * Static hosting can't send a 301, so this thin page uses an instant meta refresh,
+ * a canonical pointing at the new URL and noindex. If the host supports redirects
+ * (e.g. Netlify _redirects / Cloudflare / nginx), prefer a server-side 301 as well.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+
+const target = '/interior-fit-out/';
+---
+
+<BaseLayout
+  title="Fit-Out Services Have Moved | Webinar Group"
+  description="Our Interior & Commercial Fit-Out page has moved. You are being redirected to the new page."
+  canonicalPath={target}
+  noindex
+  refresh={{ seconds: 0, to: target }}
+  hideWhatsApp
+>
+  <section class="section moved on-dark">
+    <div class="container stack">
+      <p class="eyebrow">Page moved</p>
+      <h1 class="h2">Interior &amp; Commercial Fit-Out has a new home.</h1>
+      <p class="lead">If you are not redirected automatically, continue to the new page.</p>
+      <a class="btn" href={target}>Go to Interior &amp; Commercial Fit-Out <Icon name="arrow" class="arrow" /></a>
+    </div>
+  </section>
+  <script is:inline>location.replace('/interior-fit-out/');</script>
+</BaseLayout>
+
+<style>
+  .moved {
+    min-height: 60vh;
+    display: grid;
+    align-items: center;
+  }
+</style>

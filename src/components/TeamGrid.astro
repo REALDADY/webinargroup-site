@@ -1,0 +1,244 @@
+---
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { TEAM } from '../data/team';
+import { img } from '../lib/images';
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+
+<ul role="list" class="team">
+  {
+    TEAM.map((m, i) => {
+      const id = `msg-${slug(m.name)}`;
+      return (
+        <li class="member reveal" style={`--delay: ${(i % 4) * 0.06}s`}>
+          <div class="media member-media">
+            <Photo
+              src={img(m.photo)}
+              alt={`Portrait of ${m.name}, ${m.role} at Webinar Group`}
+              widths={[300, 450, 600]}
+              sizes="(min-width: 1100px) 280px, (min-width: 640px) 30vw, 46vw"
+              aspect={4 / 5}
+              position="top"
+            />
+          </div>
+          <div class="member-body">
+            <h3 class="member-name">{m.name}</h3>
+            <p class="member-role">{m.role}</p>
+            <button type="button" class="member-btn" data-team-open={id} aria-haspopup="dialog">
+              <Icon name="quote" size={16} /> Read message<span class="visually-hidden"> from {m.name}</span>
+            </button>
+          </div>
+
+          <dialog class="tm" id={id} aria-labelledby={`${id}-name`}>
+            <div class="tm-inner">
+              <button type="button" class="tm-close" data-team-close aria-label="Close message">
+                <Icon name="close" />
+              </button>
+              <div class="tm-head">
+                <div class="tm-photo">
+                  <Photo
+                    src={img(m.photo)}
+                    alt=""
+                    widths={[160, 240]}
+                    sizes="120px"
+                    aspect={1}
+                    position="top"
+                  />
+                </div>
+                <div>
+                  <p class="eyebrow">A message from</p>
+                  <h3 class="tm-name" id={`${id}-name`}>{m.name}</h3>
+                  <p class="tm-role">{m.role}</p>
+                </div>
+              </div>
+              <blockquote class="tm-msg">
+                {m.message.map((para) => <p>{para}</p>)}
+              </blockquote>
+            </div>
+          </dialog>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-team-open]').forEach((btn) => {
+    const dialog = document.getElementById(btn.dataset.teamOpen ?? '') as HTMLDialogElement | null;
+    if (!dialog || typeof dialog.showModal !== 'function') {
+      btn.hidden = true;
+      return;
+    }
+    btn.addEventListener('click', () => {
+      dialog.showModal();
+      document.documentElement.classList.add('lb-open');
+    });
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('lb-open');
+      btn.focus();
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.querySelector('[data-team-close]')?.addEventListener('click', () => dialog.close());
+  });
+</script>
+
+<style>
+  .team {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.85rem, 2vw, 1.5rem);
+    margin: 0;
+  }
+  @media (min-width: 640px) {
+    .team {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .team {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .member {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .member-media {
+    aspect-ratio: 4 / 5;
+    background: #f1f1ef;
+  }
+  .member-media :global(picture) {
+    height: 100%;
+  }
+  .member-body {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.1rem 1.15rem 1.3rem;
+    flex: 1;
+    align-content: start;
+  }
+  .member-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    line-height: 1.1;
+  }
+  .member-role {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .member-btn {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+    padding: 0.55rem 0.95rem;
+    min-height: 42px;
+    border-radius: 999px;
+    border: 1.5px solid var(--sand);
+    background: transparent;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--green-700);
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .member-btn:hover {
+    background: var(--green-900);
+    border-color: var(--green-900);
+    color: #fff;
+  }
+  :global(html:not(.js)) .member-btn {
+    display: none;
+  }
+
+  .tm {
+    width: min(720px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+  }
+  .tm::backdrop {
+    background: rgba(10, 15, 8, 0.75);
+    backdrop-filter: blur(4px);
+  }
+  .tm[open] {
+    animation: tm-in 0.3s var(--ease);
+  }
+  @keyframes tm-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .tm-inner {
+    position: relative;
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+  }
+  .tm-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .tm-close:hover {
+    background: var(--green-500);
+  }
+  .tm-head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding-right: 3rem;
+    margin-bottom: 1.5rem;
+  }
+  .tm-photo {
+    flex: none;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #eee;
+  }
+  .tm-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tm-name {
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    margin-top: 0.35rem;
+  }
+  .tm-role {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .tm-msg {
+    margin: 0;
+    padding-left: 1.25rem;
+    border-left: 3px solid var(--green-500);
+    color: var(--ink-2);
+  }
+  .tm-msg p + p {
+    margin-top: 0.9em;
+  }
+</style>

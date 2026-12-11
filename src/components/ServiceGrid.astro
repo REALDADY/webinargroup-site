@@ -1,0 +1,103 @@
+---
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+
+export interface ServiceItem {
+  title: string;
+  text: string;
+  image: ImageMetadata;
+  alt: string;
+  tag?: string;
+  position?: string;
+}
+interface Props {
+  items: ServiceItem[];
+}
+const { items } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<ul role="list" class="services">
+  {
+    items.map((s, i) => (
+      <li class="service card hover-lift reveal" style={`--delay: ${(i % 3) * 0.08}s`}>
+        <div class="media media--zoom service-media">
+          <Photo
+            src={s.image}
+            alt={s.alt}
+            widths={[360, 540, 720, 900]}
+            sizes="(min-width: 1100px) 380px, (min-width: 700px) 45vw, 92vw"
+            aspect={4 / 3}
+            position={s.position ?? 'center'}
+          />
+          <span class="num" aria-hidden="true">{pad(i + 1)}</span>
+        </div>
+        <div class="service-body">
+          {s.tag && <p class="tag">{s.tag}</p>}
+          <h3 class="h3">{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .services {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+  @media (min-width: 700px) {
+    .services {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .services {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .service {
+    display: flex;
+    flex-direction: column;
+  }
+  .service-media {
+    aspect-ratio: 4 / 3;
+  }
+  .service-media :global(picture) {
+    height: 100%;
+  }
+  .num {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 11, 0.72);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+  .service-body {
+    display: grid;
+    gap: 0.6rem;
+    padding: clamp(1.4rem, 2.5vw, 1.8rem);
+    align-content: start;
+  }
+  .service-body p:last-child {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .tag {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green-700);
+  }
+</style>

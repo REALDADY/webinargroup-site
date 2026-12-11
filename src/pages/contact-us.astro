@@ -1,0 +1,235 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import Socials from '../components/Socials.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import { CONTACT, SOCIALS } from '../data/site';
+import { img, LOGO_ICON } from '../lib/images';
+import { localBusiness } from '../lib/schema';
+
+const heroImage = img('landscape-2.jpeg');
+const crumbs = [{ name: 'Contact Us', path: '/contact-us/' }];
+const logo = await getImage({ src: img(LOGO_ICON), width: 512, height: 512, format: 'png' });
+const logoUrl = new URL(logo.src, Astro.site).href;
+
+const cards: { icon: IconName; title: string; value: string; href: string; note: string; external?: boolean }[] = [
+  { icon: 'whatsapp', title: 'Chat with us', value: CONTACT.mobile.display, href: CONTACT.whatsapp.href, note: 'Message us on WhatsApp', external: true },
+  { icon: 'phone', title: 'Call our team', value: CONTACT.mobile.display, href: CONTACT.mobile.href, note: 'Mobile' },
+  { icon: 'building', title: 'Landline', value: CONTACT.landline.display, href: CONTACT.landline.href, note: 'Office line' },
+  { icon: 'mail', title: 'Email us', value: CONTACT.email, href: `mailto:${CONTACT.email}`, note: 'General enquiries & quotes' },
+];
+---
+
+<BaseLayout
+  title="Contact Us & Request a Quote | Webinar Group Abu Dhabi"
+  description="Contact Webinar Group in Mussafah, Abu Dhabi. Call 02 564 0929, WhatsApp +971 52 688 6852 or email info@webinargroup.ae to request a quote."
+  ogImage={heroImage}
+  ogImageAlt="Landscaped villa garden in Abu Dhabi — Contact Webinar Group of Companies"
+  breadcrumbs={crumbs}
+  pageType="ContactPage"
+  schema={[localBusiness(logoUrl)]}
+>
+  <PageHero
+    eyebrow="Contact us"
+    title="Let's build something"
+    highlight="great together."
+    lead="Whether you need expert contracting, reliable trading solutions, professional real estate services or a fit-out, share your project details and our team will get back to you."
+    image={heroImage}
+    imageAlt="Landscaped villa garden with lawn and paved walkways in Abu Dhabi"
+    breadcrumbs={crumbs}
+  />
+
+  <section class="section contact" aria-labelledby="channels-title">
+    <div class="container">
+      <h2 class="visually-hidden" id="channels-title">Ways to reach us</h2>
+      <ul role="list" class="cards">
+        {
+          cards.map((c, i) => (
+            <li class="ccard reveal" style={`--delay: ${i * 0.06}s`}>
+              <span class="icon-badge">
+                <Icon name={c.icon} />
+              </span>
+              <h3 class="ccard-title">{c.title}</h3>
+              <a class="ccard-value" href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener' } : {})}>
+                {c.value}
+              </a>
+              <p class="ccard-note">{c.note}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="contact-main">
+        <div class="form-wrap reveal" id="quote">
+          <p class="eyebrow">Request a quote</p>
+          <h2 class="h2">Let's turn your vision into reality.</h2>
+          <p class="lead">Tell us what you're planning. The more detail you share, the faster we can help.</p>
+          <QuoteForm />
+        </div>
+
+        <aside class="side reveal" style="--delay: .1s" aria-labelledby="office-title">
+          <div class="side-card on-dark">
+            <p class="eyebrow">Visit us</p>
+            <h2 class="h3" id="office-title">Our office</h2>
+            <address>
+              Webinar Group of Companies<br />
+              Office 2, Mussafah 11<br />
+              Abu Dhabi, United Arab Emirates
+            </address>
+            <a class="btn btn--sm" href={CONTACT.directionsHref} target="_blank" rel="noopener">
+              <Icon name="pin" /> Get directions
+            </a>
+          </div>
+
+          <div class="side-card">
+            <h2 class="h3">Follow our companies</h2>
+            <div class="follow">
+              <div>
+                <p>Webinar General Contracting</p>
+                <Socials links={SOCIALS.contracting} company="Webinar General Contracting" variant="light" size="sm" />
+              </div>
+              <div>
+                <p>Webinar General Trading</p>
+                <Socials links={SOCIALS.trading} company="Webinar General Trading" variant="light" size="sm" />
+              </div>
+              <div>
+                <p>Webinar Properties</p>
+                <Socials links={SOCIALS.properties} company="Webinar Properties" variant="light" size="sm" />
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cards {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 clamp(3rem, 7vw, 5.5rem);
+  }
+  @media (min-width: 640px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .ccard {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding: 1.6rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition:
+      transform 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+  .ccard:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+  .ccard .icon-badge {
+    margin-bottom: 0.75rem;
+  }
+  .ccard-title {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green-700);
+  }
+  .ccard-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.2rem, 1.8vw, 1.4rem);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  /* Whole card is clickable via the value link. */
+  .ccard-value::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .ccard-value:hover {
+    color: var(--green-700);
+  }
+  .ccard-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .contact-main {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  @media (min-width: 1000px) {
+    .contact-main {
+      grid-template-columns: 1.55fr 1fr;
+      align-items: start;
+    }
+  }
+  .form-wrap {
+    display: grid;
+    gap: 1.1rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .form-wrap .lead {
+    margin-bottom: 0.75rem;
+  }
+  .side {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 1000px) {
+    .side {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .side-card {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+  .side-card.on-dark {
+    background: var(--green-900);
+    border-color: transparent;
+  }
+  address {
+    font-style: normal;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: rgba(242, 241, 234, 0.85);
+  }
+  .follow {
+    display: grid;
+    gap: 1.1rem;
+    width: 100%;
+  }
+  .follow p {
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 0.5rem;
+  }
+</style>

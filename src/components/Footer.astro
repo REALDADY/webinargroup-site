@@ -1,0 +1,221 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Socials from './Socials.astro';
+import { CONTACT, COMPANIES, SOCIALS, SITE } from '../data/site';
+import { img, LOGO_STACKED } from '../lib/images';
+
+const year = new Date().getFullYear();
+const socialGroups = [
+  { company: 'Webinar General Contracting', label: 'Contracting', links: SOCIALS.contracting },
+  { company: 'Webinar General Trading', label: 'Trading', links: SOCIALS.trading },
+  { company: 'Webinar Properties', label: 'Properties', links: SOCIALS.properties },
+];
+---
+
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="footer-logo">
+          <Image
+            src={img(LOGO_STACKED)}
+            alt="Webinar Group of Companies — home"
+            width={170}
+            densities={[1, 2]}
+            format="webp"
+          />
+        </a>
+        <p>
+          A UAE business group delivering complete property solutions — contracting, building materials, real estate
+          and fit-out — from our office in Mussafah, Abu Dhabi.
+        </p>
+        <Image
+          src={img('proud-of-you.png')}
+          alt="Proud of UAE campaign badge"
+          width={84}
+          densities={[1, 2]}
+          format="webp"
+          class="badge"
+        />
+      </div>
+
+      <nav aria-labelledby="footer-quick">
+        <h2 id="footer-quick" class="footer-title">Quick links</h2>
+        <ul role="list" class="footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about-us/">About Us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/contact-us/">Contact Us</a></li>
+          <li><a href="/contact-us/#quote">Request a Quote</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-services">
+        <h2 id="footer-services" class="footer-title">Our services</h2>
+        <ul role="list" class="footer-links">
+          {
+            COMPANIES.map((c) => (
+              <li>
+                <a href={c.href}>{c.key === 'properties' ? 'Real Estate & Property Management' : c.key === 'fitout' ? 'Interior & Commercial Fit-Out' : c.short}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="footer-title">Contact info</h2>
+        <ul role="list" class="footer-contact">
+          <li>
+            <Icon name="phone" size={18} />
+            <span>
+              <a href={CONTACT.landline.href}>{CONTACT.landline.display}</a> (landline)<br />
+              <a href={CONTACT.mobile.href}>{CONTACT.mobile.display}</a> (mobile)
+            </span>
+          </li>
+          <li>
+            <Icon name="whatsapp" size={18} />
+            <a href={CONTACT.whatsapp.href} target="_blank" rel="noopener">Chat on WhatsApp</a>
+          </li>
+          <li>
+            <Icon name="mail" size={18} />
+            <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+          </li>
+          <li>
+            <Icon name="pin" size={18} />
+            <address>{CONTACT.address.full}</address>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-socials">
+      {
+        socialGroups.map((g) => (
+          <div class="social-group">
+            <span class="social-label">{g.label}</span>
+            <Socials links={g.links} company={g.company} size="sm" />
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {SITE.name}. All rights reserved.</p>
+      <p>Office 2, Mussafah 11, Abu Dhabi, United Arab Emirates</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--green-950);
+    padding-top: clamp(4rem, 8vw, 6rem);
+    font-size: 0.95rem;
+  }
+  .footer-top {
+    display: grid;
+    gap: 2.75rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .footer-top {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1024px) {
+    .footer-top {
+      grid-template-columns: 1.5fr 0.8fr 1.1fr 1.3fr;
+    }
+  }
+  .footer-brand p {
+    color: rgba(242, 241, 234, 0.7);
+    max-width: 38ch;
+    margin: 1.25rem 0 1.5rem;
+  }
+  .footer-logo {
+    display: inline-block;
+  }
+  .footer-logo img {
+    width: 170px;
+    height: auto;
+  }
+  .badge {
+    width: 84px;
+    height: auto;
+    border-radius: 10px;
+  }
+  .footer-title {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green-500);
+    margin-bottom: 1.25rem;
+  }
+  .footer-links {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+  }
+  .footer-links a,
+  .footer-contact a {
+    color: rgba(242, 241, 234, 0.85);
+    text-decoration: none;
+  }
+  .footer-links a:hover,
+  .footer-contact a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+  .footer-contact {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    color: rgba(242, 241, 234, 0.7);
+  }
+  .footer-contact li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .footer-contact :global(svg) {
+    margin-top: 0.2rem;
+    color: var(--green-500);
+  }
+  address {
+    font-style: normal;
+  }
+  .footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line-dark);
+  }
+  .social-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .social-label {
+    font-weight: 700;
+    color: rgba(242, 241, 234, 0.75);
+    min-width: 6.5em;
+  }
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 2rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line-dark);
+    color: rgba(242, 241, 234, 0.6);
+    font-size: 0.88rem;
+  }
+</style>

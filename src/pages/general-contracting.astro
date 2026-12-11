@@ -1,0 +1,230 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Stats from '../components/Stats.astro';
+import ServiceGrid, { type ServiceItem } from '../components/ServiceGrid.astro';
+import WhyChoose from '../components/WhyChoose.astro';
+import Process from '../components/Process.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Socials from '../components/Socials.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import { COMPANIES, SOCIALS, SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+import { img, stockImg } from '../lib/images';
+import { service } from '../lib/schema';
+
+const company = COMPANIES.find((c) => c.key === 'contracting')!;
+const url = `${SITE.url}${company.href}`;
+const heroImage = img('AdobeStock_863142131-scaled-1.jpeg');
+const description =
+  'Abu Dhabi contracting company: villa construction, renovation, swimming pools, landscaping and annual maintenance. 130+ projects. Request a quote.';
+
+const services: ServiceItem[] = [
+  {
+    title: 'Residential Villas',
+    text: 'Complete construction services for high-quality private residential villas, from structure to final finishes.',
+    image: stockImg('unsplash-residential-villa.jpg'),
+    alt: 'Contemporary two-storey white villa with a swimming pool',
+    tag: 'Villa construction',
+  },
+  {
+    title: 'Annual Maintenance',
+    text: 'Year-round maintenance contracts that keep villas and buildings running efficiently and safely.',
+    image: img('Maintenance.jpeg'),
+    alt: 'Maintenance technicians working on interior walls and ceiling of a property',
+    tag: 'Maintenance',
+  },
+  {
+    title: 'Renovation',
+    text: 'Complete renovation solutions that transform existing villas and structures, inside and out.',
+    image: img('Renovation-4.jpeg'),
+    alt: 'Before and after of a bathroom renovation, from damaged walls to a modern finish',
+    tag: 'Renovation',
+    position: 'center top',
+  },
+  {
+    title: 'Swimming Pools',
+    text: 'Custom-designed swimming pools that combine function, durability and style.',
+    image: img('pool-9.jpeg'),
+    alt: 'Newly constructed private swimming pool at an Abu Dhabi villa',
+    tag: 'Pools',
+  },
+  {
+    title: 'Landscaping',
+    text: 'Transforming outdoor areas into beautiful, functional and green spaces.',
+    image: img('Landscape-8.jpeg'),
+    alt: 'Landscaped villa garden with lawn and tropical planting at dusk',
+    tag: 'Landscape',
+  },
+];
+
+const featured = ['build-mr-hamed-al-marzooqi', 'build-mr-abdullah-al-hammadi', 'reno-sunset-villa-b19', 'pool-sunset-villa-b19', 'reno-mrv-villa-74', 'pool-mrv-villa-64']
+  .map((s) => PROJECTS.find((p) => p.slug === s)!)
+  .filter(Boolean);
+
+const crumbs = [{ name: 'General Contracting', path: company.href }];
+---
+
+<BaseLayout
+  title="Villa Construction & Contracting Abu Dhabi | Webinar Group"
+  description={description}
+  ogImage={heroImage}
+  ogImageAlt="Construction site engineer overseeing works at sunset — Webinar General Contracting"
+  breadcrumbs={crumbs}
+  schema={[
+    service({
+      company,
+      url,
+      name: 'General Contracting & Villa Construction in Abu Dhabi',
+      description,
+      offers: services.map((s) => s.title),
+    }),
+  ]}
+>
+  <PageHero
+    eyebrow="Webinar General Contracting"
+    title="A trusted contracting company"
+    highlight="based in Abu Dhabi."
+    lead="High-quality construction for residential, commercial and industrial projects — from planning to completion, delivered on time, within budget and in full compliance with local regulations."
+    image={heroImage}
+    imageAlt="Site engineer in a safety vest overlooking a building under construction at sunset"
+    breadcrumbs={crumbs}
+  >
+    <Fragment slot="actions">
+      <a class="btn" href="/contact-us/?service=contracting#quote">Request a Quote <Icon name="arrow" class="arrow" /></a>
+      <a class="btn btn--ghost" href="/projects/">View our projects</a>
+    </Fragment>
+    <div class="hero-social">
+      <Socials links={SOCIALS.contracting} company={company.name} size="sm" />
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="about-title">
+    <div class="container split">
+      <div class="stack reveal">
+        <p class="eyebrow">About us</p>
+        <h2 class="h2" id="about-title">Building excellence through quality, integrity &amp; trusted craftsmanship.</h2>
+        <div class="prose">
+          <p>
+            For over five years, Webinar General Contracting has been delivering reliable construction solutions across
+            the UAE, successfully completing more than 130 projects. Our commitment to quality, professionalism and client
+            satisfaction has earned us the trust of clients across a wide range of industries.
+          </p>
+          <p>
+            With a strong focus on quality workmanship, safety and reliability, we work closely with clients and
+            consultants to bring every project to life with precision and professionalism.
+          </p>
+        </div>
+        <Stats
+          items={[
+            { value: 5, suffix: '+', label: 'Years in the market' },
+            { value: 130, suffix: '+', label: 'Projects completed' },
+          ]}
+        />
+      </div>
+      <div class="media about-media reveal" style="--delay: .1s">
+        <Photo
+          src={img('3d-image-3.jpg')}
+          alt="3D design render of a contemporary villa for Mr. Maktoum Suhail Al Mazrouei, Zayed City"
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 900px) 46vw, 92vw"
+          aspect={5 / 4}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="services-title">
+    <div class="container">
+      <SectionHead
+        eyebrow="Our contracting services"
+        title="Building excellence"
+        highlight="through expertise."
+        intro="From new villas to renovations, pools, landscaping and annual maintenance — end-to-end contracting services under one roof."
+        id="services-title"
+        split
+      />
+      <ServiceGrid items={services} />
+    </div>
+  </section>
+
+  <WhyChoose
+    title="Building trust through quality, reliability & professional excellence."
+    intro="At Webinar General Contracting, we combine technical expertise, quality workmanship and efficient project management to deliver construction solutions that exceed expectations. Every project is executed with precision, safety and a commitment to lasting value."
+    link={{ href: '/about-us/', label: 'More about Webinar Group' }}
+    items={[
+      {
+        icon: 'shield',
+        title: 'Certified expertise',
+        text: 'Registered with Abu Dhabi Municipality, ensuring full compliance with local regulations and industry standards.',
+      },
+      {
+        icon: 'medal',
+        title: 'Quality workmanship',
+        text: 'Premium materials, skilled professionals and meticulous attention to detail in every phase of construction.',
+      },
+      {
+        icon: 'calendar',
+        title: 'Timely delivery',
+        text: 'Efficient planning and project management ensure every project is completed on schedule and within budget.',
+      },
+      {
+        icon: 'layers',
+        title: 'Complete solutions',
+        text: 'From villa construction and renovations to maintenance and landscaping, we provide end-to-end contracting services.',
+      },
+    ]}
+  />
+
+  <Process
+    title="Building excellence through a proven process."
+    intro="From understanding your project requirements to construction and final handover, we follow a structured approach that ensures quality, safety and timely delivery."
+    steps={[
+      {
+        kicker: 'Planning & design',
+        title: 'Consultation',
+        text: 'We evaluate your requirements, conduct site inspections, prepare technical plans and make sure every detail aligns with your vision and budget.',
+      },
+      {
+        kicker: 'Construction phase',
+        title: 'Execution',
+        text: 'Our skilled professionals execute every stage of construction with quality materials, strict safety standards and efficient project management.',
+      },
+      {
+        kicker: 'Quality & handover',
+        title: 'Completion',
+        text: 'After comprehensive quality inspections and final finishing, we hand over a fully completed project that meets the highest industry standards.',
+      },
+    ]}
+  />
+
+  <FeaturedProjects
+    title="Our projects, delivered with excellence."
+    intro="Villa builds, renovations, pools and landscapes we've delivered across Abu Dhabi."
+    projects={featured}
+  />
+
+  <CtaBand
+    title="Let's build something exceptional together."
+    text="Whether you're planning a new residential villa, renovating an existing property or looking for reliable maintenance and contracting services, our experienced team is ready to deliver quality, precision and results you can trust."
+    quoteHref="/contact-us/?service=contracting#quote"
+    image={img('real-site-image-4.jpg')}
+    socials={{ links: SOCIALS.contracting, company: company.name }}
+  />
+</BaseLayout>
+
+<style>
+  .about-media {
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius-lg);
+  }
+  .about-media :global(picture) {
+    height: 100%;
+  }
+  .hero-social {
+    margin-top: 0.5rem;
+  }
+</style>

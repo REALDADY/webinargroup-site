@@ -1,0 +1,314 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Stats from '../components/Stats.astro';
+import Process from '../components/Process.astro';
+import WhyChoose from '../components/WhyChoose.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import { COMPANIES, GROUP_STATS, CONTACT } from '../data/site';
+import { img, stockImg, LOGO_ICON } from '../lib/images';
+import { localBusiness } from '../lib/schema';
+import { getImage } from 'astro:assets';
+
+const heroImage = stockImg('unsplash-home-hero-b.jpg');
+
+const cardImages = {
+  contracting: {
+    src: img('Landscape-8.jpeg'),
+    alt: 'Contemporary two-storey villa with landscaped tropical garden at dusk',
+  },
+  trading: {
+    src: img('Marmo-Satuario.webp'),
+    alt: 'Living area finished with large-format white Statuario-look marble floor tiles',
+  },
+  properties: {
+    src: img('rental-properties-scaled.jpg'),
+    alt: 'House model, keys and a rental agreement on a desk',
+  },
+  fitout: {
+    src: stockImg('fitout-lobby.jpg'),
+    alt: 'Luxury hospitality lobby interior with polished floors and lounge seating',
+  },
+} as const;
+
+const logo = await getImage({ src: img(LOGO_ICON), width: 512, height: 512, format: 'png' });
+const logoUrl = new URL(logo.src, Astro.site).href;
+---
+
+<BaseLayout
+  title="Webinar Group | Contracting, Trading & Property, Abu Dhabi"
+  description="Webinar Group of Companies: villa construction and contracting, tiles and marble supply, real estate and property management in Abu Dhabi, UAE."
+  ogImage={heroImage}
+  ogImageAlt="Modern white villa with a swimming pool — Webinar Group of Companies, Abu Dhabi"
+  schema={[localBusiness(logoUrl)]}
+>
+  <PageHero
+    size="tall"
+    eyebrow="Webinar Group of Companies"
+    title="Building, trading & real estate solutions"
+    highlight="in Abu Dhabi."
+    lead="A trusted UAE business group providing complete property solutions through three specialised companies — from construction and premium finishing materials to real estate and property management."
+    image={heroImage}
+    imageAlt="Modern white villa with a swimming pool and landscaped garden"
+    imagePosition="center 60%"
+  >
+    <Fragment slot="actions">
+      <a class="btn" href="/contact-us/#quote">Request a Quote <Icon name="arrow" class="arrow" /></a>
+      <a class="btn btn--ghost" href="/projects/">Explore our projects</a>
+    </Fragment>
+    <ul role="list" class="hero-facts">
+      <li><strong>130+</strong> projects completed</li>
+      <li><strong>5+</strong> years in the UAE</li>
+      <li><strong>Abu Dhabi Municipality</strong> registered contractor</li>
+    </ul>
+  </PageHero>
+
+  <!-- Business units -->
+  <section class="section" aria-labelledby="units-title">
+    <div class="container">
+      <SectionHead
+        eyebrow="Our companies"
+        title="One trusted group."
+        highlight="Every stage of your property."
+        intro="Three specialised companies — and a new fit-out arm — working together so you can build, finish, manage and grow your property with one partner."
+        id="units-title"
+        split
+      />
+      <ul role="list" class="units">
+        {
+          COMPANIES.map((c, i) => {
+            const im = cardImages[c.key];
+            return (
+              <li class="unit hover-lift reveal" style={`--delay: ${(i % 2) * 0.1}s`}>
+                <a href={c.href} class="unit-link">
+                  <div class="media media--zoom unit-media">
+                    <Photo
+                      src={im.src}
+                      alt={im.alt}
+                      widths={[480, 720, 960, 1200]}
+                      sizes="(min-width: 900px) 600px, 92vw"
+                      aspect={16 / 10}
+                    />
+                  </div>
+                  <div class="unit-body">
+                    <div class="unit-top">
+                      <p class="unit-eyebrow">{c.eyebrow}</p>
+                      {c.comingSoon && <span class="pill">Coming soon</span>}
+                    </div>
+                    <h3 class="unit-title">{c.key === 'properties' ? 'Real Estate & Property Management' : c.key === 'fitout' ? 'Interior & Commercial Fit-Out' : c.name}</h3>
+                    <p class="unit-text">{c.summary}</p>
+                    <span class="unit-cta">
+                      {c.comingSoon ? 'Learn more about fit-out' : `Explore ${c.short.toLowerCase()}`}
+                      <span class="unit-arrow"><Icon name="arrow-up-right" size={20} /></span>
+                    </span>
+                  </div>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Group story + stats -->
+  <section class="section section--alt" aria-labelledby="story-title">
+    <div class="container">
+      <div class="split split--wide-left story">
+        <div class="stack reveal">
+          <p class="eyebrow">About the group</p>
+          <h2 class="h2" id="story-title">Creating, enhancing and managing spaces across the UAE.</h2>
+          <div class="prose">
+            <p>
+              Webinar General Contracting delivers high-quality residential, commercial and industrial projects across the
+              UAE, backed by 130+ completed projects and 5+ years of industry experience.
+            </p>
+            <p>
+              Webinar General Trading is a one-stop solution for premium porcelain, marble and granite — covering design,
+              supply and professional installation, backed by a 3-year warranty. Webinar Properties offers brokerage,
+              leasing, property management and maintenance to help owners maximise the value of their property.
+            </p>
+          </div>
+          <a class="link-arrow" href="/about-us/">More about Webinar Group <Icon name="arrow" /></a>
+        </div>
+        <div class="media story-media reveal" style="--delay: .1s">
+          <Photo
+            src={img('Construction-Picture-scaled.avif')}
+            alt="Tower crane rising against an evening sky on a construction site"
+            widths={[400, 600, 800]}
+            sizes="(min-width: 900px) 40vw, 92vw"
+            aspect={4 / 5}
+          />
+        </div>
+      </div>
+      <div class="story-stats">
+        <Stats items={GROUP_STATS} />
+      </div>
+    </div>
+  </section>
+
+  <Process
+    eyebrow="One group, one journey"
+    title="From the first foundation to long-term value."
+    intro="Together, our companies deliver a complete property journey — from creating and enhancing spaces to managing them and maximising their value for the future."
+    steps={[
+      {
+        kicker: 'Webinar General Contracting',
+        title: 'Create',
+        text: 'Villa construction, renovation, swimming pools and landscaping, delivered in compliance with Abu Dhabi Municipality regulations.',
+      },
+      {
+        kicker: 'Webinar General Trading',
+        title: 'Enhance',
+        text: 'Porcelain, marble, granite and sanitaryware — designed, supplied and installed with a 3-year warranty.',
+      },
+      {
+        kicker: 'Webinar Properties',
+        title: 'Manage',
+        text: 'Brokerage, leasing, property management and yearly maintenance that protect and grow the value of your asset.',
+      },
+    ]}
+  />
+
+  <WhyChoose
+    eyebrow="Why choose WGC"
+    title="Committed to excellence in every project we deliver."
+    intro="We combine industry expertise, professional integrity and customer-focused solutions to deliver exceptional results across contracting, trading and real estate."
+    link={{ href: '/about-us/', label: 'Discover our story' }}
+    image={img('8c044c6e669e8f595f4f60f2db7fda72.jpg')}
+    imageAlt="Finished modern living room with an arched feature wall and warm lighting"
+    items={[
+      { icon: 'medal', title: 'Trusted expertise', text: 'Years of industry knowledge backed by skilled professionals and proven solutions.' },
+      { icon: 'shield', title: 'Quality assured', text: 'We maintain the highest standards of workmanship, materials and service quality.' },
+      { icon: 'clock', title: 'Reliable delivery', text: 'Projects are completed efficiently, on schedule and with complete transparency.' },
+      { icon: 'handshake', title: 'Client first', text: 'We build lasting relationships by understanding needs and exceeding expectations.' },
+    ]}
+  />
+
+  <FeaturedProjects />
+
+  <CtaBand
+    title="Let's turn your vision into reality."
+    text={`Whether you need expert contracting, reliable trading solutions or professional real estate services, share your project details with us — or call ${CONTACT.landline.display}.`}
+    image={stockImg('unsplash-residential-villa.jpg')}
+  />
+</BaseLayout>
+
+<style>
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-dark);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.95rem;
+  }
+  .hero-facts strong {
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .units {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    margin: 0;
+  }
+  @media (min-width: 900px) {
+    .units {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .unit {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+  .unit-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .unit-media {
+    aspect-ratio: 16 / 10;
+  }
+  .unit-media :global(picture) {
+    height: 100%;
+  }
+  .unit-body {
+    display: grid;
+    gap: 0.85rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    flex: 1;
+    align-content: start;
+  }
+  .unit-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .unit-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green-700);
+  }
+  .unit-title {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    line-height: 1.05;
+  }
+  .unit-text {
+    color: var(--muted);
+  }
+  .unit-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    font-weight: 700;
+    color: var(--green-700);
+  }
+  .unit-arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--paper);
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      transform 0.3s var(--ease);
+  }
+  .unit-link:hover .unit-arrow {
+    background: var(--green-500);
+    color: var(--green-950);
+    transform: rotate(45deg);
+  }
+
+  .story-media {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    max-height: 620px;
+  }
+  .story-media :global(picture) {
+    height: 100%;
+  }
+  .story-stats {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+</style>

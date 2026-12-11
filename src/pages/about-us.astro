@@ -1,0 +1,265 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Stats from '../components/Stats.astro';
+import WhyChoose from '../components/WhyChoose.astro';
+import TeamGrid from '../components/TeamGrid.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import { COMPANIES, GROUP_STATS } from '../data/site';
+import { img, stockImg } from '../lib/images';
+
+const heroImage = img('Construction-Picture-scaled.avif');
+const crumbs = [{ name: 'About Us', path: '/about-us/' }];
+const companies = COMPANIES.filter((c) => !c.comingSoon);
+const fitout = COMPANIES.find((c) => c.comingSoon)!;
+---
+
+<BaseLayout
+  title="About Webinar Group of Companies | Abu Dhabi, UAE"
+  description="Meet Webinar Group: three specialised companies for contracting, building materials and real estate in Abu Dhabi. Our story, mission, vision and team."
+  ogImage={heroImage}
+  ogImageAlt="Tower crane against an evening sky — About Webinar Group of Companies"
+  breadcrumbs={crumbs}
+  pageType="AboutPage"
+>
+  <PageHero
+    eyebrow="About us"
+    title="One trusted group."
+    highlight="Three specialised business solutions."
+    lead="Webinar Group is a trusted UAE business group providing complete property solutions — supporting every stage of a project's journey with quality, expertise and reliability."
+    image={heroImage}
+    imageAlt="Tower crane rising against a dramatic evening sky over a construction site"
+    imagePosition="center 30%"
+    breadcrumbs={crumbs}
+  >
+    <Fragment slot="actions">
+      <a class="btn" href="/contact-us/#quote">Request a Quote <Icon name="arrow" class="arrow" /></a>
+      <a class="btn btn--ghost" href="#team">Meet our team</a>
+    </Fragment>
+  </PageHero>
+
+  <!-- Story -->
+  <section class="section" aria-labelledby="story-title">
+    <div class="container split split--wide-left">
+      <div class="stack reveal">
+        <p class="eyebrow">Our story</p>
+        <h2 class="h2" id="story-title">A complete property journey, under one group.</h2>
+        <div class="prose">
+          <p>
+            From construction and premium finishing materials to real estate and property management, Webinar Group
+            supports every stage of a project's journey through three specialised companies.
+          </p>
+          <p>
+            <strong>Webinar General Contracting</strong> delivers high-quality residential, commercial and industrial
+            projects across the UAE, backed by 130+ completed projects and 5+ years of industry experience.
+          </p>
+          <p>
+            <strong>Webinar General Trading</strong> provides a one-stop solution for premium porcelain, marble and
+            granite — covering design, supply and professional installation for exceptional interior and exterior
+            finishes, backed by a 3-year warranty.
+          </p>
+          <p>
+            <strong>Webinar Properties</strong> offers integrated real estate and property management services, including
+            brokerage, leasing and maintenance, to help clients maximise the value of their properties.
+          </p>
+          <p>
+            Together, Webinar Group delivers a complete property journey — from creating and enhancing spaces to managing
+            and maximising their value for the future.
+          </p>
+        </div>
+      </div>
+      <div class="media story-media reveal" style="--delay: .1s">
+        <Photo
+          src={img('real-site-image-4.jpg')}
+          alt="Classical-style villa facade with ornate white stonework, Webinar General Contracting project in Zayed City"
+          widths={[480, 720, 960]}
+          sizes="(min-width: 900px) 40vw, 92vw"
+          aspect={4 / 5}
+        />
+      </div>
+    </div>
+    <div class="container story-stats">
+      <Stats items={GROUP_STATS} />
+    </div>
+  </section>
+
+  <!-- Mission & vision -->
+  <section class="section on-dark mv" aria-labelledby="mv-title">
+    <div class="container">
+      <h2 class="visually-hidden" id="mv-title">Mission and vision</h2>
+      <div class="mv-grid">
+        <article class="mv-card reveal">
+          <span class="icon-badge"><Icon name="target" /></span>
+          <h3 class="h2">Our mission</h3>
+          <p class="lead">
+            To provide reliable contracting, trading and property solutions through quality workmanship, professional
+            service and long-term partnerships, while consistently exceeding client expectations.
+          </p>
+        </article>
+        <article class="mv-card reveal" style="--delay: .1s">
+          <span class="icon-badge"><Icon name="eye" /></span>
+          <h3 class="h2">Our vision</h3>
+          <p class="lead">
+            To become one of the UAE's most trusted multi-service companies, recognised for innovation, integrity,
+            operational excellence and sustainable business growth.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Companies -->
+  <section class="section section--alt" aria-labelledby="companies-title">
+    <div class="container">
+      <SectionHead
+        eyebrow="Our companies"
+        title="Three specialised companies,"
+        highlight="one standard of quality."
+        id="companies-title"
+        split
+      />
+      <ul role="list" class="cos">
+        {
+          companies.map((c, i) => (
+            <li class="co reveal" style={`--delay: ${i * 0.08}s`}>
+              <p class="co-eyebrow">{c.eyebrow}</p>
+              <h3 class="h3">{c.name}</h3>
+              <p>{c.summary}</p>
+              <a class="link-arrow" href={c.href}>
+                Explore {c.short.toLowerCase()} <Icon name="arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <aside class="co-new reveal" aria-label="New service">
+        <span class="pill">Coming soon</span>
+        <p>
+          <strong>{fitout.name}</strong> — {fitout.summary}
+        </p>
+        <a class="link-arrow" href={fitout.href}>Learn about fit-out <Icon name="arrow" /></a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="section" aria-labelledby="team-title" id="team">
+    <div class="container">
+      <SectionHead
+        eyebrow="Our team"
+        title="The people behind"
+        highlight="Webinar Group."
+        intro="Our leadership team brings together construction, finance, procurement, sales and logistics expertise. Select a team member to read their message."
+        id="team-title"
+        split
+      />
+      <TeamGrid />
+    </div>
+  </section>
+
+  <WhyChoose
+    eyebrow="Why choose WGC"
+    title="Committed to excellence in every project we deliver."
+    intro="At Webinar Group of Companies, we combine industry expertise, professional integrity and customer-focused solutions to deliver exceptional results across contracting, trading and real estate. Our commitment to quality, reliability and long-term partnerships makes us a trusted choice throughout the UAE."
+    items={[
+      { icon: 'medal', title: 'Trusted expertise', text: 'Years of industry knowledge backed by skilled professionals and proven solutions.' },
+      { icon: 'shield', title: 'Quality assured', text: 'We maintain the highest standards of workmanship, materials and service quality.' },
+      { icon: 'clock', title: 'Reliable delivery', text: 'Projects are completed efficiently, on schedule and with complete transparency.' },
+      { icon: 'handshake', title: 'Client first', text: 'We build lasting relationships by understanding needs and exceeding expectations.' },
+    ]}
+  />
+
+  <CtaBand
+    title="Building lasting partnerships through trust & excellence."
+    text="We are committed to delivering reliable solutions, exceptional service and long-term value across every project. Connect with our team today and discover how we can help bring your goals to life."
+    image={stockImg('unsplash-home-hero-b.jpg')}
+  />
+</BaseLayout>
+
+<style>
+  .story-media {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    max-height: 640px;
+  }
+  .story-media :global(picture) {
+    height: 100%;
+  }
+  .story-stats {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .mv {
+    background:
+      radial-gradient(900px 400px at 0% 0%, rgba(108, 180, 74, 0.14), transparent 60%),
+      var(--green-900);
+  }
+  .mv-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 900px) {
+    .mv-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .mv-card {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line-dark);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .mv-card .h2 {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+  }
+  .cos {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  @media (min-width: 900px) {
+    .cos {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .co {
+    display: grid;
+    gap: 0.8rem;
+    align-content: start;
+    padding: clamp(1.6rem, 3vw, 2.25rem);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    border-top: 4px solid var(--green-500);
+  }
+  .co p:not(.co-eyebrow) {
+    color: var(--muted);
+  }
+  .co-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green-700);
+  }
+  .co-new {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 1rem;
+    padding: 1.4rem clamp(1.4rem, 3vw, 2.25rem);
+    border-radius: var(--radius);
+    border: 1px dashed var(--green-600);
+    background: var(--green-100);
+  }
+  .co-new p {
+    flex: 1 1 320px;
+    color: var(--ink-2);
+  }
+</style>

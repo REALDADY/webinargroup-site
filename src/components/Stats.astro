@@ -1,0 +1,98 @@
+---
+/** Stat tiles. Numbers are rendered final in HTML (SEO/no-JS); JS only animates the count-up. */
+export interface Stat {
+  value?: number;
+  suffix?: string;
+  /** Text shown instead of a number (for qualitative highlights). */
+  text?: string;
+  label: string;
+}
+interface Props {
+  items: Stat[];
+  variant?: 'light' | 'dark';
+}
+const { items, variant = 'light' } = Astro.props;
+---
+
+<dl class:list={['stats', `stats--${variant}`]} style={`--cols: ${items.length}`}>
+  {
+    items.map((s, i) => (
+      <div class="stat reveal" style={`--delay: ${i * 0.08}s`}>
+        <dt>{s.label}</dt>
+        <dd>
+          {s.value !== undefined ? (
+            <>
+              <span data-count={s.value}>{s.value}</span>
+              {s.suffix && <span class="suffix">{s.suffix}</span>}
+            </>
+          ) : (
+            <span class="stat-text">{s.text}</span>
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  @media (min-width: 900px) {
+    .stats {
+      grid-template-columns: repeat(min(var(--cols), 4), minmax(0, 1fr));
+    }
+  }
+  .stats--dark {
+    background: var(--line-dark);
+    border-color: var(--line-dark);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    background: #fff;
+  }
+  .stats--dark .stat {
+    background: var(--green-900);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--green-700);
+    font-variant-numeric: tabular-nums;
+  }
+  .stats--dark dd {
+    color: var(--green-500);
+  }
+  .suffix {
+    font-size: 0.55em;
+    margin-left: 0.04em;
+  }
+  .stat-text {
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+    line-height: 1.1;
+    display: block;
+  }
+  dt {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .stats--dark dt {
+    color: rgba(242, 241, 234, 0.72);
+  }
+</style>

@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Stats from '../components/Stats.astro';
+import ServiceGrid, { type ServiceItem } from '../components/ServiceGrid.astro';
+import WhyChoose from '../components/WhyChoose.astro';
+import Process from '../components/Process.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Socials from '../components/Socials.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import { COMPANIES, SOCIALS, SITE } from '../data/site';
+import { img, stockImg } from '../lib/images';
+import { service } from '../lib/schema';
+
+const company = COMPANIES.find((c) => c.key === 'properties')!;
+const url = `${SITE.url}${company.href}`;
+const heroImage = img('5e3f4c5647ede332f07c3dca3f566e8e.jpg');
+const description =
+  'Property management and real estate in Abu Dhabi: buying, selling, leasing, yearly maintenance and rental properties from Webinar Properties.';
+
+const services: ServiceItem[] = [
+  {
+    title: 'Real Estate Brokerage',
+    text: 'We connect owners with qualified buyers and tenants, and guide every sale or lease through to a smooth, transparent close.',
+    image: img('real-estate.jpg'),
+    alt: 'Client signing a property contract next to a model house',
+    tag: 'Brokerage',
+  },
+  {
+    title: 'Property Management',
+    text: 'We handle the leasing and yearly maintenance of your buildings, so ownership stays profitable and hassle-free.',
+    image: img('property-management.jpg'),
+    alt: 'Property manager handing over a model house and keys during an agreement',
+    tag: 'Management',
+  },
+  {
+    title: 'Leasing',
+    text: 'We manage active leases and secure reliable tenants quickly, with clear agreements for both sides.',
+    image: img('lease-scaled.jpg'),
+    alt: 'Lease agreement, keys and laptop on a desk',
+    tag: 'Leasing',
+  },
+  {
+    title: 'Yearly Maintenance',
+    text: 'We coordinate regular inspections and repairs to keep properties safe, clean and in excellent condition.',
+    image: img('yearly-maintenance.jpg'),
+    alt: 'Technician carrying out maintenance work inside a residential property',
+    tag: 'Maintenance',
+  },
+  {
+    title: 'Rental Properties',
+    text: 'Well-maintained properties available for direct lease from our own portfolio.',
+    image: img('rental-properties-scaled.jpg'),
+    alt: 'House model with keys resting on a rental agreement',
+    tag: 'Rentals',
+  },
+];
+
+const crumbs = [{ name: 'Real Estate & Property Management', path: company.href }];
+---
+
+<BaseLayout
+  title="Real Estate & Property Management Abu Dhabi | Webinar"
+  description={description}
+  ogImage={heroImage}
+  ogImageAlt="Luxury villa with swimming pool and garden — Webinar Properties, Abu Dhabi"
+  breadcrumbs={crumbs}
+  schema={[
+    service({
+      company,
+      url,
+      name: 'Real Estate & Property Management in Abu Dhabi',
+      description,
+      offers: services.map((s) => s.title),
+    }),
+  ]}
+>
+  <PageHero
+    eyebrow="Webinar Properties"
+    title="Real estate & property management"
+    highlight="you can trust."
+    lead="Property brokerage, leasing of our own properties and yearly maintenance support — helping owners, tenants and investors buy, sell and lease through reliable connections and smooth, transparent transactions."
+    image={heroImage}
+    imageAlt="Luxury villa with an infinity-edge swimming pool, terrace and landscaped lawn"
+    imagePosition="center 70%"
+    breadcrumbs={crumbs}
+  >
+    <Fragment slot="actions">
+      <a class="btn" href="/contact-us/?service=real-estate#quote">Talk to our team <Icon name="arrow" class="arrow" /></a>
+      <a class="btn btn--ghost" href="#services">Explore our services</a>
+    </Fragment>
+    <div class="hero-social">
+      <Socials links={SOCIALS.properties} company={company.name} size="sm" />
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="about-title">
+    <div class="container split">
+      <div class="stack reveal">
+        <p class="eyebrow">About us</p>
+        <h2 class="h2" id="about-title">Professional real estate &amp; property management solutions.</h2>
+        <div class="prose">
+          <p>
+            Webinar Properties is committed to delivering reliable real estate and property management services across
+            the UAE. We assist clients in buying, selling and leasing properties through transparent transactions,
+            professional guidance and trusted industry connections.
+          </p>
+          <p>
+            Alongside brokerage, we offer well-maintained properties for direct lease and annual maintenance services that
+            ensure long-term comfort, quality and hassle-free management.
+          </p>
+        </div>
+        <Stats
+          items={[
+            { text: 'All-in-one', label: 'Real estate solutions' },
+            { text: 'Long-term', label: 'Property management' },
+          ]}
+        />
+      </div>
+      <div class="media about-media reveal" style="--delay: .1s">
+        <Photo
+          src={stockImg('unsplash-residential-villa.jpg')}
+          alt="Contemporary white villa with a private swimming pool"
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 900px) 46vw, 92vw"
+          aspect={5 / 4}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="services-title" id="services">
+    <div class="container">
+      <SectionHead
+        eyebrow="Our services"
+        title="Properties,"
+        highlight="managed with trust."
+        intro="Buy, sell, lease or hand over the day-to-day: five services that cover the full life of your property."
+        id="services-title"
+        split
+      />
+      <ServiceGrid items={services} />
+    </div>
+  </section>
+
+  <WhyChoose
+    title="Your trusted partner for real estate & property management."
+    intro="We deliver reliable real estate solutions through transparent transactions, professional property management and personalised service — maximising property value while giving owners, investors, landlords and tenants a seamless experience."
+    link={{ href: '/about-us/', label: 'More about Webinar Group' }}
+    items={[
+      {
+        icon: 'compass',
+        title: 'Trusted guidance',
+        text: 'Professional support for buying, selling and leasing with complete transparency.',
+      },
+      {
+        icon: 'users',
+        title: 'Property experts',
+        text: 'Experienced professionals helping you make confident real estate decisions.',
+      },
+      {
+        icon: 'key',
+        title: 'Complete management',
+        text: 'Comprehensive leasing and yearly maintenance for worry-free property ownership.',
+      },
+      {
+        icon: 'handshake',
+        title: 'Reliable service',
+        text: 'Responsive support for owners and tenants, with maintenance backed by the contracting expertise of the wider Webinar Group.',
+      },
+    ]}
+  />
+
+  <Process
+    title="A clear, transparent process from first call to handover."
+    intro="Whether you are buying, selling, leasing or looking for someone to manage your property, we follow a simple process built on transparency and long-term care."
+    steps={[
+      {
+        kicker: 'Understand',
+        title: 'Consultation',
+        text: 'We listen to your goals, review the property and its paperwork, and advise on the best route — sale, lease or full management.',
+      },
+      {
+        kicker: 'Connect',
+        title: 'Marketing & matching',
+        text: 'We present your property to the right buyers or tenants, arrange viewings and guide negotiations through to a transparent agreement.',
+      },
+      {
+        kicker: 'Care',
+        title: 'Management & maintenance',
+        text: 'After handover we manage the lease, look after tenants and coordinate yearly maintenance to protect the value of your property.',
+      },
+    ]}
+  />
+
+  <CtaBand
+    title="Your trusted partner for real estate, leasing & property management."
+    text="Whether you're buying, selling, leasing or looking for professional property management, Webinar Properties provides reliable guidance, transparent transactions and dedicated support every step of the way."
+    quoteHref="/contact-us/?service=real-estate#quote"
+    image={stockImg('unsplash-home-hero-b.jpg')}
+    socials={{ links: SOCIALS.properties, company: company.name }}
+  />
+</BaseLayout>
+
+<style>
+  .about-media {
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius-lg);
+  }
+  .about-media :global(picture) {
+    height: 100%;
+  }
+  .hero-social {
+    margin-top: 0.5rem;
+  }
+</style>

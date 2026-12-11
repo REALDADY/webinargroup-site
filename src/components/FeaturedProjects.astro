@@ -1,0 +1,71 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { FEATURED, type Project } from '../data/projects';
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
+  projects?: Project[];
+}
+const {
+  eyebrow = 'Our portfolio',
+  title = 'Recent projects across Abu Dhabi',
+  intro = "A closer look at the pools, landscapes, renovations and villa builds we've delivered across Abu Dhabi.",
+  projects = FEATURED,
+} = Astro.props;
+---
+
+<section class="section" aria-labelledby="featured-title">
+  <div class="container">
+    <SectionHead eyebrow={eyebrow} title={title} intro={intro} id="featured-title" split>
+      <a class="btn btn--dark" href="/projects/">View all projects <Icon name="arrow" class="arrow" /></a>
+    </SectionHead>
+  </div>
+  <div class="rail-wrap">
+    <ul role="list" class="rail" aria-label="Featured projects">
+      {
+        projects.map((p) => (
+          <li class="reveal">
+            <ProjectCard project={p} href={`/projects/#${p.category}`} sizes="(min-width: 900px) 360px, 80vw" />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rail-wrap {
+    max-width: calc(var(--container) + var(--gutter) * 2);
+    margin-inline: auto;
+  }
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(270px, 80%);
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.5rem var(--gutter) 1.5rem;
+    margin: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--green-600) transparent;
+  }
+  @media (min-width: 640px) {
+    .rail {
+      grid-auto-columns: minmax(300px, 45%);
+    }
+  }
+  @media (min-width: 1000px) {
+    .rail {
+      grid-auto-columns: calc((100% - 2 * var(--gutter) - 2 * 1.25rem) / 3);
+    }
+  }
+  .rail > li {
+    scroll-snap-align: start;
+    scroll-margin-inline: var(--gutter);
+  }
+</style>

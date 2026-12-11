@@ -1,0 +1,65 @@
+---
+import Icon from './Icon.astro';
+import type { SocialLink } from '../data/site';
+
+interface Props {
+  links: SocialLink[];
+  /** Company name used in accessible labels, e.g. "Webinar General Trading". */
+  company: string;
+  variant?: 'dark' | 'light';
+  size?: 'sm' | 'md';
+}
+const { links, company, variant = 'dark', size = 'md' } = Astro.props;
+---
+
+<ul role="list" class:list={['socials', `socials--${variant}`, `socials--${size}`]}>
+  {
+    links.map((s) => (
+      <li>
+        <a href={s.href} target="_blank" rel="noopener" aria-label={`${company} on ${s.label} (opens in a new tab)`}>
+          <Icon name={s.network} size={size === 'sm' ? 18 : 20} />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .socials {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0;
+  }
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s,
+      transform 0.25s var(--ease);
+  }
+  .socials--sm a {
+    width: 40px;
+    height: 40px;
+  }
+  .socials--dark a {
+    border-color: var(--line-dark);
+    color: #fff;
+  }
+  .socials--light a {
+    border-color: var(--line);
+    color: var(--green-700);
+    background: #fff;
+  }
+  .socials a:hover {
+    background: var(--green-500);
+    border-color: var(--green-500);
+    color: var(--green-950);
+    transform: translateY(-2px);
+  }
+</style>

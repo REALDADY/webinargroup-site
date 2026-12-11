@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Stats from '../components/Stats.astro';
+import ServiceGrid, { type ServiceItem } from '../components/ServiceGrid.astro';
+import WhyChoose from '../components/WhyChoose.astro';
+import Process from '../components/Process.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Socials from '../components/Socials.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import { COMPANIES, SOCIALS, SITE } from '../data/site';
+import { img } from '../lib/images';
+import { service } from '../lib/schema';
+
+const company = COMPANIES.find((c) => c.key === 'trading')!;
+const url = `${SITE.url}${company.href}`;
+const heroImage = img('Marmo-Satuario.webp');
+const description =
+  'Porcelain tiles, marble and granite supplier in the UAE — plus adhesives, grout and sanitaryware. Design, supply and installation with a 3-year warranty.';
+
+const products: ServiceItem[] = [
+  {
+    title: 'Porcelain Tiles',
+    text: 'Premium porcelain tiles sourced from leading manufacturers in Turkey, India and Spain for modern residential and commercial projects.',
+    image: img('Porcelain.jpeg'),
+    alt: 'Bathroom finished in large-format porcelain tiles with a wood-panelled vanity wall',
+    tag: 'Tiles',
+  },
+  {
+    title: 'Natural Marble',
+    text: 'High-quality natural marble in slabs and cut-to-size formats, sourced from quarries in Italy, Spain, Brazil and Turkey.',
+    image: img('Natural-Marble.jpeg'),
+    alt: 'White natural marble wall cladding with a backlit arched niche',
+    tag: 'Natural stone',
+  },
+  {
+    title: 'Natural Granite',
+    text: 'Premium natural granite slabs from reputable global quarries, delivering exceptional performance and timeless appeal.',
+    image: img('Natural-Granite-scaled.jpg'),
+    alt: 'Kitchen island with a dramatic veined natural granite worktop',
+    tag: 'Natural stone',
+  },
+  {
+    title: 'Tile Glue / Adhesives',
+    text: 'High-quality tile adhesives from leading brands such as Mapei and Fosroc, formulated for durable interior and exterior installations.',
+    image: img('tile-glue-or-adhesive.webp'),
+    alt: 'Gloved hand pressing a hexagonal tile into notched tile adhesive',
+    tag: 'Installation',
+  },
+  {
+    title: 'Tile Grout',
+    text: 'Premium tile grouts from trusted brands such as Mapei and Laticrete, providing durable joints with high resistance to cracking and moisture.',
+    image: img('tile-grout.jpg'),
+    alt: 'Grout being applied to floor tile joints with a rubber float',
+    tag: 'Installation',
+  },
+  {
+    title: 'Tile Installation Accessories',
+    text: 'Tile levelling systems, cutting discs, hole saws and protective materials that maximise installation efficiency.',
+    image: img('tile-accessories.png'),
+    alt: 'Tile levelling clips and wedges being fitted between floor tiles',
+    tag: 'Accessories',
+  },
+  {
+    title: 'Sanitary Items & Bathroom Fittings',
+    text: 'A wide range of premium sanitaryware and bathroom fittings that combine modern functionality with long-lasting durability.',
+    image: img('sanitary-items-scaled.jpg'),
+    alt: 'Modern bathroom with a freestanding bathtub, vanity and warm lighting',
+    tag: 'Sanitaryware',
+  },
+];
+
+const crumbs = [{ name: 'General Trading', path: company.href }];
+---
+
+<BaseLayout
+  title="Tiles, Marble & Granite Supplier in UAE | Webinar Trading"
+  description={description}
+  ogImage={heroImage}
+  ogImageAlt="Interior finished with white marble-look porcelain — Webinar General Trading"
+  breadcrumbs={crumbs}
+  schema={[
+    service({
+      company,
+      url,
+      name: 'Porcelain Tiles, Marble & Granite Supply and Installation',
+      description,
+      offers: products.map((p) => p.title),
+    }),
+  ]}
+>
+  <PageHero
+    eyebrow="Webinar General Trading"
+    title="Premium building & finishing materials"
+    highlight="for modern construction."
+    lead="Porcelain tiles, marble, granite, sanitary fittings and installation accessories from trusted international brands — durable, premium-grade products for construction and interior projects across the UAE."
+    image={heroImage}
+    imageAlt="Bright living space finished with large white Statuario-look marble tiles"
+    breadcrumbs={crumbs}
+  >
+    <Fragment slot="actions">
+      <a class="btn" href="/contact-us/?service=trading#quote">Request a Quote <Icon name="arrow" class="arrow" /></a>
+      <a class="btn btn--ghost" href="#products">Browse product range</a>
+    </Fragment>
+    <div class="hero-social">
+      <Socials links={SOCIALS.trading} company={company.name} size="sm" />
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="about-title">
+    <div class="container split">
+      <div class="stack reveal">
+        <p class="eyebrow">About us</p>
+        <h2 class="h2" id="about-title">Your trusted partner for quality building &amp; finishing materials.</h2>
+        <div class="prose">
+          <p>
+            As part of the Webinar Group of Companies and a sister company of Webinar General Contracting, we provide
+            complete design, supply and installation solutions for porcelain, marble and granite — backed by a 3-year
+            workmanship warranty.
+          </p>
+          <p>
+            From the first site measurement to the final grout line, one team takes responsibility for your finishes, so
+            interiors and exteriors look exceptional and last.
+          </p>
+        </div>
+        <Stats
+          items={[
+            { value: 3, suffix: '-year', label: 'Workmanship warranty' },
+            { value: 7, label: 'Premium product categories' },
+          ]}
+        />
+      </div>
+      <div class="media about-media reveal" style="--delay: .1s">
+        <Photo
+          src={img('P_SREVESTIR_BANNERHOMESITE_DESKTOP.webp')}
+          alt="Open-plan lounge with large-format grey porcelain floor tiles"
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 900px) 46vw, 92vw"
+          aspect={5 / 4}
+          position="right"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="products-title" id="products">
+    <div class="container">
+      <SectionHead
+        eyebrow="Our product range"
+        title="Products,"
+        highlight="sourced with precision."
+        intro="Seven premium categories covering everything from the surface you see to the adhesives and grout that hold it in place."
+        id="products-title"
+        split
+      />
+      <ServiceGrid items={products} />
+    </div>
+  </section>
+
+  <WhyChoose
+    title="Your reliable partner for smart trading & procurement."
+    intro="We combine trusted supplier partnerships, quality products and efficient procurement to deliver reliable trading solutions that help projects run with confidence."
+    link={{ href: '/about-us/', label: 'More about Webinar Group' }}
+    items={[
+      {
+        icon: 'globe',
+        title: 'International brands',
+        text: 'Porcelain from Turkey, India and Spain, natural stone from quarries in Italy, Spain, Brazil and Turkey, and installation products from brands such as Mapei, Fosroc and Laticrete.',
+      },
+      {
+        icon: 'gem',
+        title: 'Premium quality materials',
+        text: 'Premium-grade tiles, marble, granite and sanitaryware selected for durability in modern residential and commercial projects.',
+      },
+      {
+        icon: 'truck',
+        title: 'UAE-wide delivery',
+        text: 'Efficient logistics and coordinated deliveries get the right materials to your site across the UAE.',
+      },
+      {
+        icon: 'calendar',
+        title: 'On-time project support',
+        text: 'A dedicated team handles measurements, shop drawings, BOQ and installation to keep your project on schedule.',
+      },
+    ]}
+  />
+
+  <Process
+    eyebrow="How we work"
+    title="A simple, efficient process in three expert stages."
+    intro="From initial design and site measurement to premium material supply and professional installation, our process ensures quality and precision at every step."
+    steps={[
+      {
+        kicker: 'Design',
+        title: 'Planning',
+        text: 'We begin with precise site measurements, followed by detailed shop drawings and a comprehensive Bill of Quantities (BOQ).',
+      },
+      {
+        kicker: 'Supply of materials',
+        title: 'Procurement',
+        text: 'We source premium products from leading international brands, ensuring high quality and reliable, on-time delivery for your project.',
+      },
+      {
+        kicker: 'Professional installation',
+        title: 'Execution',
+        text: 'Our experienced team performs expert installation with advanced equipment — backed by our 3-year warranty.',
+      },
+    ]}
+  />
+
+  <CtaBand
+    title="Looking for a reliable general trading partner?"
+    text="Looking for premium tiles, marble, granite or complete installation solutions? Our experienced team is ready to support your next project with reliable products and professional service."
+    quoteHref="/contact-us/?service=trading#quote"
+    image={img('Natural-Granite-scaled.jpg')}
+    socials={{ links: SOCIALS.trading, company: company.name }}
+  />
+</BaseLayout>
+
+<style>
+  .about-media {
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius-lg);
+  }
+  .about-media :global(picture) {
+    height: 100%;
+  }
+  .hero-social {
+    margin-top: 0.5rem;
+  }
+</style>

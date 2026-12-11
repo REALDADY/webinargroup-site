@@ -1,0 +1,489 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { PROJECTS, CATEGORIES, TOTAL_PHOTOS, projectImageAlt } from '../data/projects';
+import { img } from '../lib/images';
+
+const heroImage = img('pool-1-1.jpeg');
+const crumbs = [{ name: 'Projects', path: '/projects/' }];
+
+// Pre-render optimised lightbox images (WebP, responsive srcset) for every project photo.
+const gallery = await Promise.all(
+  PROJECTS.map(async (p) => ({
+    slug: p.slug,
+    name: p.name,
+    location: p.location,
+    photos: await Promise.all(
+      p.imgs.map(async (file, i) => {
+        const src = img(file);
+        const maxW = Math.min(src.width, 1400);
+        const widths = [800].filter((w) => w < maxW).concat(maxW);
+        const out = await getImage({ src, width: maxW, widths, format: 'webp' });
+        return {
+          src: out.src,
+          srcset: out.srcSet.attribute,
+          w: Number(out.attributes.width),
+          h: Number(out.attributes.height),
+          alt: projectImageAlt(p, file, i),
+        };
+      }),
+    ),
+  })),
+);
+const galleryJson = JSON.stringify(gallery).replace(/</g, '\\u003c');
+const counts = Object.fromEntries(CATEGORIES.map((c) => [c.key, PROJECTS.filter((p) => p.category === c.key).length]));
+---
+
+<BaseLayout
+  title="Projects: Villas, Pools & Renovations | Webinar Group"
+  description="Browse villa construction, renovation, swimming pool and landscaping projects delivered by Webinar General Contracting across Abu Dhabi."
+  ogImage={heroImage}
+  ogImageAlt="Swimming pool and terrace at Sunset Villa A13, Marina Royal Villa, Abu Dhabi"
+  breadcrumbs={crumbs}
+  pageType="CollectionPage"
+>
+  <PageHero
+    eyebrow="Our portfolio"
+    title="Our projects,"
+    highlight="through excellence."
+    lead="A closer look at the pools, landscapes, renovations and villa builds we've delivered across Abu Dhabi."
+    image={heroImage}
+    imageAlt="Swimming pool and stone terrace at Sunset Villa A13, Marina Royal Villa, Abu Dhabi"
+    breadcrumbs={crumbs}
+  >
+    <ul role="list" class="hero-facts">
+      <li><strong>{PROJECTS.length}</strong> featured projects</li>
+      <li><strong>{TOTAL_PHOTOS}</strong> site photos</li>
+      <li><strong>130+</strong> projects completed in total</li>
+    </ul>
+  </PageHero>
+
+  <section class="section" aria-labelledby="gallery-title">
+    <div class="container">
+      <div class="gallery-head">
+        <h2 class="h2" id="gallery-title">Project gallery</h2>
+        <div class="filters" role="group" aria-label="Filter projects by category" data-filters>
+          <button type="button" class="filter" aria-pressed="true" data-filter="all">
+            All <span class="fcount">{PROJECTS.length}</span>
+          </button>
+          {
+            CATEGORIES.map((c) => (
+              <button type="button" class="filter" aria-pressed="false" data-filter={c.key}>
+                {c.label} <span class="fcount">{counts[c.key]}</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+      </div>
+
+      <ul role="list" class="grid" data-grid>
+        {
+          PROJECTS.map((p, i) => {
+            const first = gallery[i].photos[0];
+            return (
+              <li data-category={p.category} class="reveal" style={`--delay: ${(i % 3) * 0.06}s`}>
+                <ProjectCard
+                  project={p}
+                  href={first.src}
+                  attrs={{
+                    'data-open': String(i),
+                    'aria-label': `View ${p.imgs.length} photo${p.imgs.length === 1 ? '' : 's'} of ${p.name}, ${p.location}`,
+                  }}
+                />
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Have a project in mind?"
+    text="From new villas and renovations to pools and landscaping, our team is ready to deliver your next project in Abu Dhabi with quality you can see."
+    quoteHref="/contact-us/?service=contracting#quote"
+    image={img('pool-8.jpeg')}
+  />
+
+  <dialog class="lb" aria-labelledby="lb-title" data-lightbox>
+    <div class="lb-inner">
+      <header class="lb-head">
+        <div>
+          <h2 class="lb-title" id="lb-title" data-lb-title></h2>
+          <p class="lb-loc" data-lb-loc></p>
+        </div>
+        <p class="lb-count" aria-live="polite" data-lb-count></p>
+        <button type="button" class="lb-btn lb-close" data-lb-close aria-label="Close gallery">
+          <Icon name="close" />
+        </button>
+      </header>
+      <figure class="lb-stage">
+        <img data-lb-img alt="" decoding="async" />
+        <figcaption class="visually-hidden" data-lb-caption></figcaption>
+      </figure>
+      <button type="button" class="lb-btn lb-nav lb-prev" data-lb-prev aria-label="Previous photo">
+        <Icon name="chevron-left" />
+      </button>
+      <button type="button" class="lb-btn lb-nav lb-next" data-lb-next aria-label="Next photo">
+        <Icon name="chevron-right" />
+      </button>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="gallery-data" set:html={galleryJson} />
+</BaseLayout>
+
+<script>
+  interface Photo {
+    src: string;
+    srcset: string;
+    w: number;
+    h: number;
+    alt: string;
+  }
+  interface GalleryProject {
+    slug: string;
+    name: string;
+    location: string;
+    photos: Photo[];
+  }
+
+  const data: GalleryProject[] = JSON.parse(document.getElementById('gallery-data')?.textContent || '[]');
+
+  /* ---------- Filters (with #build / #reno / #pool deep links) ---------- */
+  const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const items = [...document.querySelectorAll<HTMLElement>('[data-grid] > li')];
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  const applyFilter = (key: string, announce = true) => {
+    if (!filterBtns.some((b) => b.dataset.filter === key)) key = 'all';
+    let shown = 0;
+    filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === key)));
+    items.forEach((li) => {
+      const match = key === 'all' || li.dataset.category === key;
+      li.hidden = !match;
+      if (match) {
+        shown++;
+        li.classList.add('is-visible');
+      }
+    });
+    if (status && announce) status.textContent = `Showing ${shown} project${shown === 1 ? '' : 's'}`;
+  };
+  filterBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      const key = b.dataset.filter ?? 'all';
+      applyFilter(key);
+      history.replaceState(null, '', key === 'all' ? location.pathname : `#${key}`);
+    }),
+  );
+  if (location.hash) applyFilter(location.hash.slice(1), false);
+
+  /* ---------- Lightbox (native <dialog>: focus trap + Esc handled by the browser) ---------- */
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const imgEl = document.querySelector<HTMLImageElement>('[data-lb-img]');
+  const titleEl = document.querySelector<HTMLElement>('[data-lb-title]');
+  const locEl = document.querySelector<HTMLElement>('[data-lb-loc]');
+  const countEl = document.querySelector<HTMLElement>('[data-lb-count]');
+  const captionEl = document.querySelector<HTMLElement>('[data-lb-caption]');
+  const prevBtn = document.querySelector<HTMLButtonElement>('[data-lb-prev]');
+  const nextBtn = document.querySelector<HTMLButtonElement>('[data-lb-next]');
+  let project: GalleryProject | null = null;
+  let index = 0;
+  let opener: HTMLElement | null = null;
+
+  const preload = (p: Photo | undefined) => {
+    if (!p) return;
+    const i = new Image();
+    i.sizes = '100vw';
+    i.srcset = p.srcset;
+    i.src = p.src;
+  };
+
+  const show = (i: number) => {
+    if (!project || !imgEl) return;
+    const total = project.photos.length;
+    index = (i + total) % total;
+    const p = project.photos[index];
+    imgEl.removeAttribute('srcset');
+    imgEl.src = p.src;
+    imgEl.srcset = p.srcset;
+    imgEl.sizes = '(min-width: 1200px) 1200px, 100vw';
+    imgEl.width = p.w;
+    imgEl.height = p.h;
+    imgEl.alt = p.alt;
+    if (captionEl) captionEl.textContent = p.alt;
+    if (countEl) countEl.textContent = `Photo ${index + 1} of ${total}`;
+    const single = total < 2;
+    if (prevBtn) prevBtn.hidden = single;
+    if (nextBtn) nextBtn.hidden = single;
+    preload(project.photos[(index + 1) % total]);
+  };
+
+  const open = (projectIndex: number, trigger: HTMLElement) => {
+    if (!dialog || typeof dialog.showModal !== 'function') return false;
+    project = data[projectIndex];
+    if (!project) return false;
+    opener = trigger;
+    if (titleEl) titleEl.textContent = project.name;
+    if (locEl) locEl.textContent = project.location;
+    show(0);
+    dialog.showModal();
+    document.documentElement.classList.add('lb-open');
+    dialog.querySelector<HTMLButtonElement>('[data-lb-close]')?.focus();
+    return true;
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-open]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      if (open(Number(a.dataset.open), a)) e.preventDefault();
+    }),
+  );
+
+  prevBtn?.addEventListener('click', () => show(index - 1));
+  nextBtn?.addEventListener('click', () => show(index + 1));
+  dialog?.querySelector('[data-lb-close]')?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('close', () => {
+    document.documentElement.classList.remove('lb-open');
+    opener?.focus();
+  });
+  // Click on the backdrop closes.
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      show(index + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      show(index - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      show(0);
+    } else if (e.key === 'End' && project) {
+      e.preventDefault();
+      show(project.photos.length - 1);
+    }
+  });
+  // Basic swipe support on touch screens.
+  let startX = 0;
+  dialog?.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
+  dialog?.addEventListener(
+    'touchend',
+    (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+    },
+    { passive: true },
+  );
+</script>
+
+<style>
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0.5rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-dark);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.95rem;
+  }
+  .hero-facts strong {
+    color: #fff;
+    font-weight: 800;
+  }
+  .gallery-head {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 1100px) {
+    .gallery-head {
+      grid-template-columns: auto 1fr;
+      align-items: end;
+    }
+    .filters {
+      justify-content: flex-end;
+    }
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 46px;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--sand);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .filter:hover {
+    border-color: var(--green-600);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--green-900);
+    border-color: var(--green-900);
+    color: #fff;
+  }
+  .fcount {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.7em;
+    height: 1.7em;
+    padding-inline: 0.4em;
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--green-700);
+    font-size: 0.78rem;
+  }
+  .filter[aria-pressed='true'] .fcount {
+    background: var(--green-500);
+    color: var(--green-950);
+  }
+  .grid {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    margin: 0;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .grid > li[hidden] {
+    display: none;
+  }
+
+  /* Lightbox */
+  .lb {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(10, 15, 8, 0.96);
+    color: #fff;
+  }
+  .lb::backdrop {
+    background: rgba(10, 15, 8, 0.85);
+  }
+  .lb[open] {
+    animation: lb-in 0.25s var(--ease);
+  }
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .lb-inner {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+  }
+  .lb-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .lb-head > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .lb-title {
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    line-height: 1.15;
+  }
+  .lb-loc {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+  }
+  .lb-count {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+  }
+  .lb-stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: clamp(0.75rem, 2vw, 1.5rem) clamp(0.5rem, 7vw, 6rem);
+  }
+  .lb-stage img {
+    max-width: 100%;
+    max-height: calc(100dvh - 120px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .lb-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--line-dark);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    transition: background-color 0.2s;
+  }
+  .lb-btn:hover {
+    background: var(--green-500);
+    color: var(--green-950);
+  }
+  .lb-btn[hidden] {
+    display: none;
+  }
+  .lb-nav {
+    position: absolute;
+    top: 55%;
+    transform: translateY(-50%);
+  }
+  .lb-prev {
+    left: clamp(0.5rem, 2vw, 1.5rem);
+  }
+  .lb-next {
+    right: clamp(0.5rem, 2vw, 1.5rem);
+  }
+  @media (max-width: 640px) {
+    .lb-nav {
+      top: auto;
+      bottom: 1rem;
+      transform: none;
+    }
+    .lb-stage {
+      padding-bottom: 5rem;
+    }
+  }
+  :global(html.lb-open) {
+    overflow: hidden;
+  }
+</style>

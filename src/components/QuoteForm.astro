@@ -1,0 +1,236 @@
+---
+import Icon from './Icon.astro';
+import { CONTACT } from '../data/site';
+
+const SERVICES = [
+  { value: 'General Contracting', key: 'contracting' },
+  { value: 'General Trading', key: 'trading' },
+  { value: 'Real Estate', key: 'real-estate' },
+  { value: 'Interior Fit-Out', key: 'fit-out' },
+];
+const TYPES = ['Residential', 'Commercial', 'Industrial', 'Government', 'Retail', 'Hospitality', 'Other'];
+---
+
+<form
+  class="qf"
+  novalidate
+  data-quote-form
+  data-wa={CONTACT.whatsapp.number}
+  data-email={CONTACT.email}
+  aria-describedby="qf-note"
+>
+  <div class="qf-grid">
+    <div class="field">
+      <label for="qf-name">Full name <span class="req" aria-hidden="true">*</span></label>
+      <input class="input" id="qf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="qf-name-err" />
+      <p class="field-error" id="qf-name-err"></p>
+    </div>
+    <div class="field">
+      <label for="qf-phone">Phone number <span class="req" aria-hidden="true">*</span></label>
+      <input
+        class="input"
+        id="qf-phone"
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        required
+        placeholder="+971 5X XXX XXXX"
+        pattern="^[+]?[0-9 ()-]{7,20}$"
+        aria-describedby="qf-phone-err"
+      />
+      <p class="field-error" id="qf-phone-err"></p>
+    </div>
+    <div class="field">
+      <label for="qf-email">Email address</label>
+      <input class="input" id="qf-email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="qf-email-err" />
+      <p class="field-error" id="qf-email-err"></p>
+    </div>
+    <div class="field">
+      <label for="qf-service">Service required <span class="req" aria-hidden="true">*</span></label>
+      <select class="input" id="qf-service" name="service" required aria-describedby="qf-service-err">
+        <option value="">Select a service</option>
+        {SERVICES.map((s) => <option value={s.value} data-key={s.key}>{s.value}</option>)}
+      </select>
+      <p class="field-error" id="qf-service-err"></p>
+    </div>
+    <div class="field">
+      <label for="qf-type">Project type</label>
+      <select class="input" id="qf-type" name="type">
+        <option value="">Select a project type</option>
+        {TYPES.map((t) => <option value={t}>{t}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="qf-location">Project location</label>
+      <input class="input" id="qf-location" name="location" type="text" autocomplete="address-level2" placeholder="e.g. Khalifa City, Abu Dhabi" maxlength="160" />
+    </div>
+    <div class="field qf-full">
+      <label for="qf-details">Project details</label>
+      <textarea class="input" id="qf-details" name="details" rows="5" maxlength="2000" placeholder="Tell us about the scope, size and timeline of your project."></textarea>
+    </div>
+  </div>
+
+  <div class="qf-actions">
+    <button type="submit" class="btn">
+      <Icon name="whatsapp" /> Send via WhatsApp
+    </button>
+    <p class="qf-note" id="qf-note">
+      Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.
+      Submitting opens WhatsApp with your details ready to send to our team.
+    </p>
+  </div>
+
+  <div class="qf-done" data-qf-done hidden tabindex="-1">
+    <p class="qf-done-title"><Icon name="check" /> Your message is ready</p>
+    <p>
+      WhatsApp should have opened in a new tab with your enquiry. Just press send. If it didn't open, use one of the
+      options below.
+    </p>
+    <div class="btn-row">
+      <a class="btn btn--sm" data-qf-wa href={CONTACT.whatsapp.href} target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> Open WhatsApp
+      </a>
+      <a class="btn btn--sm btn--dark" data-qf-mail href={`mailto:${CONTACT.email}`}>
+        <Icon name="mail" /> Send by email instead
+      </a>
+    </div>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-quote-form]');
+
+  if (form) {
+    const waNumber = form.dataset.wa ?? '';
+    const email = form.dataset.email ?? '';
+    const done = form.querySelector<HTMLElement>('[data-qf-done]');
+    const waLink = form.querySelector<HTMLAnchorElement>('[data-qf-wa]');
+    const mailLink = form.querySelector<HTMLAnchorElement>('[data-qf-mail]');
+    const service = form.querySelector<HTMLSelectElement>('#qf-service');
+
+    // Pre-select the service from ?service=contracting|trading|real-estate|fit-out
+    const wanted = new URLSearchParams(location.search).get('service');
+    if (wanted && service) {
+      const opt = [...service.options].find((o) => o.dataset.key === wanted);
+      if (opt) service.value = opt.value;
+    }
+
+    const messages: Record<string, (el: HTMLInputElement | HTMLSelectElement) => string> = {
+      name: () => 'Please enter your full name.',
+      phone: (el) => (el.validity.valueMissing ? 'Please enter your phone number.' : 'Please enter a valid phone number, e.g. +971 52 688 6852.'),
+      email: () => 'Please enter a valid email address, or leave it blank.',
+      service: () => 'Please choose the service you need.',
+    };
+
+    const validateField = (el: HTMLInputElement | HTMLSelectElement) => {
+      const err = document.getElementById(`${el.id}-err`);
+      if (el instanceof HTMLInputElement) el.value = el.value.trimStart();
+      const ok = el.checkValidity();
+      el.setAttribute('aria-invalid', String(!ok));
+      if (err) err.textContent = ok ? '' : (messages[el.name]?.(el) ?? el.validationMessage);
+      return ok;
+    };
+
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[aria-describedby], select[aria-describedby]').forEach((el) => {
+      el.addEventListener('blur', () => el.value && validateField(el));
+      el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && validateField(el));
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[aria-describedby], select[aria-describedby]')];
+      const invalid = fields.filter((el) => !validateField(el));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      const d = new FormData(form);
+      const v = (k: string) => String(d.get(k) ?? '').trim();
+      const lines = [
+        'Hello Webinar Group, I would like to request a quote.',
+        '',
+        `Name: ${v('name')}`,
+        `Phone: ${v('phone')}`,
+        v('email') && `Email: ${v('email')}`,
+        `Service required: ${v('service')}`,
+        v('type') && `Project type: ${v('type')}`,
+        v('location') && `Project location: ${v('location')}`,
+        v('details') && `\nProject details:\n${v('details')}`,
+      ].filter(Boolean);
+      const text = lines.join('\n');
+
+      /*
+       * NO BACKEND YET.
+       * To store enquiries server-side, POST the form here before (or instead of) opening WhatsApp, e.g.:
+       *   await fetch('https://YOUR-FORM-ENDPOINT', { method: 'POST', body: new FormData(form) });
+       * (Formspree, Web3Forms, a Netlify/Cloudflare function, etc.) and keep WhatsApp/mailto as fallbacks.
+       */
+      const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+      const subject = `Quote request: ${v('service')}${v('type') ? ` (${v('type')})` : ''} - ${v('name')}`;
+      const mailHref = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+
+      if (waLink) waLink.href = waHref;
+      if (mailLink) mailLink.href = mailHref;
+      window.open(waHref, '_blank', 'noopener');
+
+      if (done) {
+        done.hidden = false;
+        done.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .qf {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .qf-grid {
+    display: grid;
+    gap: 1.1rem 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .qf-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .qf-full {
+      grid-column: 1 / -1;
+    }
+  }
+  .qf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .qf-note {
+    flex: 1 1 260px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .qf-done {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.4rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--green-100);
+    border: 1px solid rgba(57, 91, 41, 0.25);
+  }
+  .qf-done[hidden] {
+    display: none;
+  }
+  .qf-done:focus {
+    outline: 3px solid var(--green-500);
+    outline-offset: 3px;
+  }
+  .qf-done-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    color: var(--green-700);
+  }
+</style>
